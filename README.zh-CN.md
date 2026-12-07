@@ -2,7 +2,7 @@
 
 **在执行仓库构建、安装钩子或项目 Agent 配置前，静态检查 Git 变化中新出现的主机执行交接风险。**
 
-当前版本 `0.1.0a1` 是本地 alpha 预览，尚未声明公开发布或托管 CI 已运行。需要 Python 3.11+ 和可信的 Git 安装；运行时只使用 Python 标准库。
+当前版本 `0.1.0a1` 是 alpha 预览。需要 Python 3.11+ 和可信的 Git 安装；运行时只使用 Python 标准库。[托管 CI](https://github.com/LeeJUNhao791/handoff-guard/actions/runs/47843251164) 的 Linux/Windows × Python 3.11/3.12/3.13 共 6 项任务已通过，包含安装与 27 项测试。
 
 ```sh
 python -m pip install .
@@ -72,4 +72,4 @@ python -m handoff_guard check /new/empty/demo-path --base missing-ref
 # 退出 2
 ```
 
-示例生成器仅使用可信 Git 创建本地合成提交。扫描不修改输入。仓库中的 CI 配置只为未来远端准备，本地验证不代表托管 CI 已运行。
+示例生成器仅使用可信 Git 创建本地合成提交。扫描不修改输入。上述托管 CI 结果与此前保留的本地验证记录分别列明；两者都不代表恶意代码隔离或设备验收。

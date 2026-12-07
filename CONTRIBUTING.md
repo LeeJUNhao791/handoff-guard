@@ -12,4 +12,4 @@ For a behavior change, first add a failing contract test. Keep fixes small and r
 
 Build distributions in a dedicated environment with `python -m pip install build setuptools wheel`, followed by `python -m build`. Install the wheel in a fresh environment and invoke from outside this checkout before claiming packaging works. Do not track build outputs, environments, generated scan reports, caches, absolute local paths, or real target material.
 
-The workflow under `.github/workflows` is prepared configuration. Report local test evidence separately from actual hosted CI results. Do not publish, push, create a release, or send messages as part of a scan.
+The workflow under `.github/workflows` runs installation and tests on Linux/Windows with Python 3.11/3.12/3.13. Report local test evidence separately from actual hosted CI results. Do not publish, push, create a release, or send messages as part of a scan.

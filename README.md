@@ -2,7 +2,7 @@
 
 **A small static CLI for reviewing new host execution handoffs in Git changes.**
 
-Version `0.1.0a1` is a local alpha preview. No public release or hosted CI execution is claimed. Python 3.11+ and a trusted Git installation are required. The runtime uses only the Python standard library.
+Version `0.1.0a1` is an alpha preview. Python 3.11+ and a trusted Git installation are required. The runtime uses only the Python standard library. [Hosted CI](https://github.com/LeeJUNhao791/handoff-guard/actions/runs/47843251164) passed all six Linux/Windows and Python 3.11/3.12/3.13 jobs, including installation and the 27-test suite.
 
 Before running a repository's build, install hooks, or project agent configuration, inspect recognizable new handoff risks:
 
@@ -85,4 +85,4 @@ python -m handoff_guard check /new/empty/demo-path --base missing-ref
 # exit 2
 ```
 
-The example generator creates and commits synthetic local files using trusted Git; scanning does not mutate the fixture. [Implementation plan](docs/implementation-plan.md), [contributing](CONTRIBUTING.md), and [changelog](CHANGELOG.md) are included. The CI workflow is prepared for a future remote repository; local verification does not imply that hosted CI ran.
+The example generator creates and commits synthetic local files using trusted Git; scanning does not mutate the fixture. [Implementation plan](docs/implementation-plan.md), [contributing](CONTRIBUTING.md), and [changelog](CHANGELOG.md) are included. The linked hosted CI result is separate from the retained local verification; neither establishes malicious-code containment or device acceptance.
