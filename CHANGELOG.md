@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add homepage CI/release/license links and a 15-second edited transcript of actual clean/violation/invalid checks, with command timings and synthetic input hashes.
+
 ## 0.1.0a1 — 2026-12-07
 
 - Add static committed/workspace Git change inspection with six fixed rules.

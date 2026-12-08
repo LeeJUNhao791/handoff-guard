@@ -1,6 +1,17 @@
 # handoff-guard
 
+[English](README.md) · [简体中文](README.zh-CN.md)
+
+[![CI](https://github.com/LeeJUNhao791/handoff-guard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/handoff-guard/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/handoff-guard?include_prereleases)](https://github.com/LeeJUNhao791/handoff-guard/releases)
+[![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **在执行仓库构建、安装钩子或项目 Agent 配置前，静态检查 Git 变化中新出现的主机执行交接风险。**
+
+![实际运行 clean、violation、invalid 三态 CLI 的15秒剪辑文字演示](docs/assets/terminal-demo.gif)
+
+[实际命令耗时、合成输入和完整结果摘要](docs/demo.md)。这是 15 秒剪辑文字演示，
+不是实时录屏；合成 payload 文件仅作为文本检查，从未执行。
 
 当前版本 `0.1.0a1` 是 alpha 预览。需要 Python 3.11+ 和可信的 Git 安装；运行时只使用 Python 标准库。[托管 CI](https://github.com/LeeJUNhao791/handoff-guard/actions/runs/47843251164) 的 Linux/Windows × Python 3.11/3.12/3.13 共 6 项任务已通过，包含安装与 27 项测试。
 

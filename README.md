@@ -1,6 +1,18 @@
 # handoff-guard
 
+[English](README.md) · [简体中文](README.zh-CN.md)
+
+[![CI](https://github.com/LeeJUNhao791/handoff-guard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/handoff-guard/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/handoff-guard?include_prereleases)](https://github.com/LeeJUNhao791/handoff-guard/releases)
+[![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **A small static CLI for reviewing new host execution handoffs in Git changes.**
+
+![15-second edited transcript of actual clean, violation and invalid CLI checks](docs/assets/terminal-demo.gif)
+
+[Actual command timings, synthetic inputs and complete result summaries](docs/demo.md).
+This is a 15-second edited transcript, not a real-time screen recording. The
+synthetic payload files are inspected as text and are never executed.
 
 Version `0.1.0a1` is an alpha preview. Python 3.11+ and a trusted Git installation are required. The runtime uses only the Python standard library. [Hosted CI](https://github.com/LeeJUNhao791/handoff-guard/actions/runs/47843251164) passed all six Linux/Windows and Python 3.11/3.12/3.13 jobs, including installation and the 27-test suite.
 
