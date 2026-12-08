@@ -1,0 +1,100 @@
+{
+  "edited": true,
+  "screen_recording": false,
+  "new_cli_execution": true,
+  "animation_duration_seconds": 15,
+  "frame_hold_seconds": 5,
+  "execution_method": "source via PYTHONPATH, outside checkout",
+  "source_commit": "aee50eb70dc27dbc5d6d3af2d6dcdeb1dba487f7",
+  "python": "3.11.4",
+  "platform": "Windows",
+  "results": [
+    {
+      "command": [
+        "python",
+        "-B",
+        "-m",
+        "handoff_guard",
+        "check",
+        "fixture",
+        "--base",
+        "demo-base",
+        "--head",
+        "demo-clean"
+      ],
+      "status": "clean",
+      "exit_code": 0,
+      "elapsed_seconds": 0.6707552000007126,
+      "selected_fields": {
+        "status": "clean",
+        "blocking_findings": 0,
+        "review_findings": 1,
+        "errors": []
+      },
+      "raw_record": "demo-clean.json",
+      "stdout_sha256": "e4efcc8293c2f56a6b93804cbed2a5c3ab66f68cfb8969664966606576c4639a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "python",
+        "-B",
+        "-m",
+        "handoff_guard",
+        "check",
+        "fixture",
+        "--base",
+        "demo-base"
+      ],
+      "status": "violation",
+      "exit_code": 1,
+      "elapsed_seconds": 0.47694520000368357,
+      "selected_fields": {
+        "status": "violation",
+        "blocking_findings": 2,
+        "review_findings": 1,
+        "errors": []
+      },
+      "raw_record": "demo-violation.json",
+      "stdout_sha256": "40f326ab1c61ed2d5188c2ce4d89e7978fc9234115517f16d901d333e8a66c5d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "python",
+        "-B",
+        "-m",
+        "handoff_guard",
+        "check",
+        "fixture",
+        "--base",
+        "missing-ref"
+      ],
+      "status": "invalid",
+      "exit_code": 2,
+      "elapsed_seconds": 0.20139909998397343,
+      "selected_fields": {
+        "status": "invalid",
+        "blocking_findings": 0,
+        "review_findings": 0,
+        "errors": [
+          "invalid_ref"
+        ]
+      },
+      "raw_record": "demo-invalid.json",
+      "stdout_sha256": "427bf83dcc185532d646c0d467382ff55a521c58e323bb10ea37f2774c10da4d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "total_cli_seconds": 1.3490994999883696,
+  "input_sha256": {
+    "CMakeLists.txt": "2302dc656b5837d367d0d9fd61c79d367f6f51b08f509e3e02e86a98af704681",
+    "install.sh": "67581ec9d7a581b8231cea4b919f329334266c7b4b3fcf447b39fb6992f453fe",
+    "README.md": "103f2399eacb19e0330dac131b96661f9ff77960e0ed000331826c83915124d8",
+    ".claude/settings.local.json": "dea5aa39f81c2758605705ee7b095cd53b6d5adbb0e043d3a2dd89bfceca58fb"
+  },
+  "inputs_unchanged": true,
+  "raw_records_bundled": false,
+  "raw_record_directory": "portfolio-execution-20261208/maintenance/handoff-guard",
+  "payloads_executed": false
+}
