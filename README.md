@@ -14,7 +14,7 @@
 This is a 15-second edited transcript, not a real-time screen recording. The
 synthetic payload files are inspected as text and are never executed.
 
-Version `0.1.0a1` is an alpha preview. Python 3.11+ and a trusted Git installation are required. The runtime uses only the Python standard library. [Hosted CI](https://github.com/LeeJUNhao791/handoff-guard/actions/runs/47843251164) passed all six Linux/Windows and Python 3.11/3.12/3.13 jobs, including installation and the 27-test suite.
+Version `0.1.0a2` is an alpha preview. Python 3.11+ and a trusted Git installation are required. The runtime uses only the Python standard library. Historical [hosted CI for the original alpha implementation](https://github.com/LeeJUNhao791/handoff-guard/actions/runs/47843251164) passed all six Linux/Windows and Python 3.11/3.12/3.13 jobs, including installation and the 27-test suite.
 
 Before running a repository's build, install hooks, or project agent configuration, inspect recognizable new handoff risks:
 
