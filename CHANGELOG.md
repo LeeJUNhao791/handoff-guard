@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.0a2 — 2026-12-09
 
 - Add homepage CI/release/license links and a 15-second edited transcript of actual clean/violation/invalid checks, with command timings and synthetic input hashes.
+- Include the homepage GIF and JSON evidence alongside the documentation in source distributions.
+- Keep scanner rules and execution behavior unchanged from 0.1.0a1.
 
 ## 0.1.0a1 — 2026-12-07
 

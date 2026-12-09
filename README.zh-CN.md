@@ -13,7 +13,7 @@
 [实际命令耗时、合成输入和完整结果摘要](docs/demo.md)。这是 15 秒剪辑文字演示，
 不是实时录屏；合成 payload 文件仅作为文本检查，从未执行。
 
-当前版本 `0.1.0a1` 是 alpha 预览。需要 Python 3.11+ 和可信的 Git 安装；运行时只使用 Python 标准库。[托管 CI](https://github.com/LeeJUNhao791/handoff-guard/actions/runs/47843251164) 的 Linux/Windows × Python 3.11/3.12/3.13 共 6 项任务已通过，包含安装与 27 项测试。
+当前版本 `0.1.0a2` 是 alpha 预览。需要 Python 3.11+ 和可信的 Git 安装；运行时只使用 Python 标准库。原 alpha 实现的历史[托管 CI](https://github.com/LeeJUNhao791/handoff-guard/actions/runs/47843251164) 在 Linux/Windows × Python 3.11/3.12/3.13 共 6 项任务中通过，包含安装与 27 项测试。
 
 ```sh
 python -m pip install .
