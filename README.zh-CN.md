@@ -6,14 +6,17 @@
 [![Release](https://img.shields.io/github/v/release/LeeJUNhao791/handoff-guard?include_prereleases)](https://github.com/LeeJUNhao791/handoff-guard/releases)
 [![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**在执行仓库构建、安装钩子或项目 Agent 配置前，静态检查 Git 变化中新出现的主机执行交接风险。**
+**用于审查 Git 变更中新出现的主机执行交接风险的轻量静态 CLI。**
 
-![实际运行 clean、violation、invalid 三态 CLI 的15秒剪辑文字演示](docs/assets/terminal-demo.gif)
+![实际运行 clean、violation、invalid 三态 CLI 的 15 秒剪辑文字演示](docs/assets/terminal-demo.gif)
 
-[实际命令耗时、合成输入和完整结果摘要](docs/demo.md)。这是 15 秒剪辑文字演示，
-不是实时录屏；合成 payload 文件仅作为文本检查，从未执行。
+[实际命令耗时、合成输入和完整结果摘要](docs/demo.md)。
+这是一段 15 秒剪辑文字演示，并非实时录屏。
+合成 payload 文件仅作为文本检查，从未被执行。
 
-当前版本 `0.1.0a2` 是 alpha 预览。需要 Python 3.11+ 和可信的 Git 安装；运行时只使用 Python 标准库。原 alpha 实现的历史[托管 CI](https://github.com/LeeJUNhao791/handoff-guard/actions/runs/47843251164) 在 Linux/Windows × Python 3.11/3.12/3.13 共 6 项任务中通过，包含安装与 27 项测试。
+版本 `0.1.0a2` 为 alpha 预览版。需要 Python 3.11+ 和可信的 Git 安装，运行时仅使用 Python 标准库。原 alpha 实现的历史[托管 CI](https://github.com/LeeJUNhao791/handoff-guard/actions/runs/47843251164) 在 Linux/Windows × Python 3.11/3.12/3.13 共 6 项任务中全部通过，包含安装与 27 项测试套件。
+
+在执行仓库的构建脚本、安装钩子或项目 Agent 配置前，先检查可识别的新增交接风险：
 
 ```sh
 python -m pip install .
@@ -23,64 +26,75 @@ python -m handoff_guard check /path/to/repo --base HEAD --workspace
 python -m handoff_guard check /path/to/repo --base main --format markdown --output /outside/repo/review.md
 ```
 
-安装本工具属于单独的可信操作；扫描器不会安装或执行目标仓库。开发时设置 `PYTHONPATH=src`，运行 `python -B -m unittest discover -s tests -v`。
+安装本软件包属于单独的可信操作；扫描器绝不会安装或执行目标仓库。开发时设置 `PYTHONPATH=src` 并运行 `python -B -m unittest discover -s tests -v`。
 
 ## 结果如何理解
 
 | 退出码 | 状态 | 含义 |
 | --- | --- | --- |
-| 0 | `clean` | 检查完成，没有命中「新增行上的阻断规则」；仍可能存在待人工复核项或历史风险。 |
-| 1 | `violation` | 检查完成，至少一个新增目标行命中阻断规则。 |
-| 2 | `invalid` | 输入无效、不支持、超出限制或无法完成检查，不能当作通过。 |
+| 0 | `clean` | 检查完成；未命中任何**新增阻断级**规则。仍可能存在待复核提示或历史遗留风险。 |
+| 1 | `violation` | 检查完成；至少一条阻断规则命中了新增目标行。 |
+| 2 | `invalid` | 输入无效或不支持、超出扫描上限或无法完成检查。这不代表通过。 |
 
-默认输出确定性的 JSON。每项提供规则 ID、仓库相对路径、目标行号（从 1 开始）、`severity`、`origin` 和固定原因。不输出源代码片段、凭据值、仓库绝对路径、Git 原始报错或传入的 ref 内容。路径中可识别的提供商 token 也会遮盖；Markdown 会转义路径中的标记字符。
+默认输出为确定性 JSON。每条发现包含 `rule_id`、仓库相对路径 `path`、目标行号 `line`（从 1 开始）、`severity`、`origin` 与固定 `reason`。绝不输出源码片段、凭据值、仓库绝对路径、原始 Git 报错或传入的 ref 参数。路径中可识别的提供商 token 同样会被脱敏；Markdown 输出会转义路径中的标记字符。`--output` 会将报告写入目标仓库外的**新建**文件，拒绝覆盖已有文件并拒绝写入目标仓库内部。除非选择 Markdown，否则 JSON 仍会输出到 stdout。
 
-`--output` 在目标仓库外**新建**报告文件，拒绝覆盖已有文件，也拒绝写进目标仓库；报告仍同时输出到 stdout。`origin: existing` 表示该风险行从基线保留，不单独导致退出码 1。已删除的风险不再出现在目标报告中；复制一条风险行算新增。这里判断的是文本变化，不能推断作者意图或真实运行情况。
+```json
+{
+  "rule_id": "HG001",
+  "path": "install.sh",
+  "line": 2,
+  "severity": "block",
+  "origin": "added",
+  "reason": "A download command is piped to a shell or expression evaluator."
+}
+```
+
+`origin: existing` 表示该目标行自基线保留而来（包括已识别的重命名）。已有风险仍会展示，但本身不会导致退出码 1。已移除的风险不会出现在目标发现中。复制一条风险行按新增计算。这些均为文本对比结果，不代表对作者意图或运行时可达性的判断。
 
 ## 固定规则
 
-| ID | 级别 | 检查范围 |
+| ID | 级别 | 可识别范围 |
 | --- | --- | --- |
-| HG001 | 阻断 | 同一行中，curl/wget/PowerShell 下载命令通过管道交给 shell 或表达式执行器。 |
-| HG002 | 复核 | Python/JavaScript 执行入口，以及 CMake execute_process、自定义命令/目标；正常构建执行本身不会一律判为违规。 |
-| HG003 | 阻断 | 支持的项目 Agent 配置中的宽泛权限字面量：`Bash(*)`、无限制 `Bash`、`Edit(*)`、`bypassPermissions`、`danger-full-access`、TOML `approval_policy = "never"`。 |
-| HG004 | 复核 | npm 生命周期钩子声明、Python build-backend 声明。 |
-| HG005 | 阻断 | 配置文件中的部分提供商 token 格式、足够长的凭据字面量赋值；不展示值。 |
-| HG006 | 阻断 | 同一行下载后，通过 && 或分号调用 shell、解释器或相对路径可执行文件。 |
+| HG001 | block | 同一行中 `curl`/`wget`/PowerShell 下载命令通过管道交给 shell 或表达式执行器。 |
+| HG002 | review | Python/JavaScript 执行调用，以及 CMake `execute_process`/自定义命令/目标声明。普通构建执行本身不会自动判为违规。 |
+| HG003 | block | 支持的项目 Agent 配置中的宽泛权限字面量：`Bash(*)`、无限制 `Bash`、`Edit(*)`、`bypassPermissions`、`danger-full-access` 或 TOML `approval_policy = "never"`。 |
+| HG004 | review | npm 生命周期钩子声明或 Python `build-backend` 声明。 |
+| HG005 | block | 配置文件中符合提供商形态的 token 或足够长的凭据字面量赋值。凭据值不输出。这只是有限启发式规则，并非完整密钥检测器。 |
+| HG006 | block | 同一行下载命令后接 `&&`/`;` 并调用 shell/解释器或相对路径可执行文件。 |
 
-规则按文本匹配，注释、文档示例也属于数据。命中不是恶意代码定性。当前没有插件、规则配置或自动修复。跨行流程、别名、编码命令、间接下载及大量凭据类型可能漏检；短凭据和看起来像占位符的值也可能漏检。HG003 只识别少量字面量，不完整解释各 Agent 不断变化的权限语义。
+规则直接作用于文本，包括注释与文档示例。命中仅提示需要人工复核，不构成恶意定性。这六条固定规则不支持自定义配置、插件或自动修复。跨行流程、别名、编码命令、间接下载、平台特有语义及大量凭据类型均可能漏检；短凭据和形似占位符的值也可能漏检。HG003 仅识别一小部分字面量，不覆盖各 Agent 不断演进的完整策略语义。
 
-## 两种扫描模式
+## 已提交与工作区模式
 
-- 默认将 `--base REF` 解析到提交，与已提交的 HEAD 比较；`--head REF` 可指定另一个已提交目标。默认不扫描未提交数据。
-- `--workspace` 比较基线与磁盘上的最终文件：包括索引跟踪路径、未暂存修改，以及按 Git 忽略规则列出的未跟踪文件。暂存后又修改或删除的文件，以最终磁盘状态为准，不另外检查暂存的中间版本。
-- 支持的项目 Agent 文件：`.claude/settings.json`、`.claude/settings.local.json`、`.codex/config.toml`、`.cursor/mcp.json`、`.vscode/mcp.json`、`.mcp.json`、`.gemini/settings.json`。检查 JSON/TOML 语法，JSON 顶层必须是对象且不能有重复键；不做完整厂商 schema 验证。
-- 工作区模式下，即使被忽略，仍检查以上**固定路径**，以及根目录 `package.json`、`pyproject.toml`、`setup.py`、`setup.cfg`、`CMakeLists.txt`、`Makefile`、`GNUmakefile`、`justfile`、`Taskfile.yml`、`.env`、`.npmrc`、`.pypirc`。
-- 其余被忽略的文件不扫描，不递归翻查被忽略的 .venv/node_modules、缓存或历史目录。不会读取用户主目录中的 Agent 配置、凭据或对话历史。已被 Git 跟踪的文件始终在范围内。
-- 已提交和暂存的重命名采用 Git 50% 相似度映射；未暂存移动仅在文本完全相同、移除源唯一时识别。没有索引重命名元数据的「移动后又编辑」文件按新文件处理。
+- 默认模式：将解析后的 `--base REF` 与已提交的 `HEAD` 对比。`--head REF` 可指定另一已提交目标。未提交数据不包含在内。
+- `--workspace`：将基线与磁盘上的最终工作文件对比，涵盖索引跟踪路径以及 Git 标准忽略规则列出的未跟踪文件，包括仍在磁盘上的已暂存文件、未暂存修改和未跟踪文件。暂存后又修改或删除的文件**以最终磁盘状态为准**，不会作为独立快照重复扫描。
+- 支持的项目 Agent 文件：`.claude/settings.json`、`.claude/settings.local.json`、`.codex/config.toml`、`.cursor/mcp.json`、`.vscode/mcp.json`、`.mcp.json`、`.gemini/settings.json`。要求 JSON/TOML 语法有效且 JSON 顶层为对象，拒绝重复 JSON 键；不提供完整厂商 schema 校验。
+- 在工作区模式下，上述精确 Agent 文件**即使被忽略也会纳入检查**；若存在根目录 `package.json`、`pyproject.toml`、`setup.py`、`setup.cfg`、`CMakeLists.txt`、`Makefile`、`GNUmakefile`、`justfile`、`Taskfile.yml`、`.env`、`.npmrc` 和 `.pypirc`，同样纳入检查。
+- 其他被忽略的文件以及按仓库忽略规则排除的通用 `.venv`、`node_modules`、缓存与历史目录不会递归扫描。不读取用户主目录中的 Agent 配置、凭据或对话历史。已跟踪文件始终在范围内，即使位于通常被忽略的目录中。
+- 已提交和已暂存的重命名使用 Git 50% 相似度映射。未暂存的移动仅在文本完全一致且移除源唯一明确时识别。缺少索引重命名元数据且经过编辑的未暂存/未跟踪移动会按新文件处理。
 
-JSON 中的 coverage 记录文本文件数量、已检查快照中的二进制排除项和排除政策。退出码 0 只适用于这里明确的覆盖范围。
+JSON 中的 `coverage` 对象记录文本文件数、跨快照排除的二进制项以及通用排除策略。`clean` 结果仅对这份明文覆盖范围有意义。
 
-## 边界与限制
+## 边界与安全
 
-只支持独立、非裸 Git 仓库根目录。不支持 linked worktree、子模块、符号链接、Windows junction/reparse point、共享/替代对象库、Git 配置 include、partial clone、索引冲突和范围内不支持的文本编码；遇到时返回 2。非 UTF-8 Git 路径字节不支持。支持空格、制表符、换行和 Unicode 文件名；出于跨平台安全，拒绝反斜线、冒号或路径穿越部分。
+仅支持独立、非裸（non-bare）仓库根目录。范围内遇到 linked worktree、子模块、符号链接、Windows junction/reparse point、共享/替代对象库、Git 配置 include、partial clone、索引冲突或不支持的文本编码时均返回退出码 2。不支持任意非 UTF-8 Git 路径字节。支持含空格、制表符、换行符、Unicode 的文件名及普通二进制资产（须通过路径安全检查）；出于跨平台安全考虑，包含反斜线、冒号或路径穿越段的路径将被拒绝。
 
-Git 子进程使用解析后的提交 ID 和明确仓库路径，清除继承的 GIT_* 设置，不读取全局/系统 Git 配置，禁止 replace ref 和延迟网络拉取，关闭 fsmonitor、hooks、external diff、textconv，并禁止协议访问。工作文件由扫描器直接读取，**不让 Git 对工作区文件计算哈希**，避免触发 clean/smudge filter。不会运行目标脚本、安装器、构建或 Agent 指令，也不发起网络请求。Python 和 Git 安装本身必须可信。
+Git 子进程仅使用解析后的提交 ID 和显式仓库路径，不继承 `GIT_*` 环境变量、不读取全局/系统 Git 配置、禁用 replace ref 与按需网络拉取、关闭 fsmonitor/hooks/external diff/textconv，并采用拒绝协议策略。工作区内容直接由扫描器读取；**Git 绝不对工作文件计算哈希**，因此不会触发 clean/smudge 过滤器。扫描器不发起任何网络请求，也不运行任何项目脚本、安装器、构建或 Agent 指令。Git 可执行文件与 Python 运行时本身必须可信。
 
-固定上限：每个快照/工作区候选列表 2,000 个文件；单文件 1 MiB、10,000 行；各快照累计接受读取 16 MiB；Git 元数据 20,000 项；每个 Git 命令输出 4 MiB、15 秒。移除相同的前后缀行后，单次扫描中「旧行数 × 新行数」的累计比较规模不得超过 4,000,000。常见二进制后缀直接排除，其余二进制文件明确列入排除；已识别的文本/配置/可执行文本含二进制数据时返回 2。请在稳定的本地检出上扫描；它不能隔离并发的恶意文件系统修改。
+上限约束：每个树/工作区候选列表最多 2,000 个文件；单文件 1 MiB、10,000 行；跨快照累计接受读取 16 MiB；Git 元数据 20,000 项；每个 Git 子进程输出 4 MiB、限时 15 秒。移除相同前后缀后，单次扫描的「旧行数 × 新行数」比较规模总和不得超过 4,000,000。常见二进制后缀直接排除而不解码；其余二进制对象显式排除。已识别的文本/配置/可执行文件中出现二进制数据将判为无效。上述上限在此 alpha 版本中固定不变。请在稳定的本地检出上扫描：本工具无法隔离并发恶意文件系统修改。
 
-本工具**不是沙箱、恶意软件安全证明、CVE 修复或完整秘密检测器**。退出码 0 不是执行目标代码的安全授权。详见 [安全范围](SECURITY.md)、[范围决策](docs/scope.md) 和 [实施计划](docs/implementation-plan.md)。
+本工具**不是沙箱、恶意软件安全证明、CVE 修复手段、完整密钥检测器或执行代码的授权**。退出码 0 不证明仓库安全。详见[安全范围](SECURITY.md)与[范围决策](docs/scope.md)。
 
-## 复现本地合成示例
+## 复现合成演示
 
 ```sh
 python examples/make_demo.py /new/empty/demo-path
 python -m handoff_guard check /new/empty/demo-path --base demo-base --head demo-clean
-# 退出 0
+# 退出码 0
 python -m handoff_guard check /new/empty/demo-path --base demo-base
-# 退出 1；example.invalid 的载荷只是文本，不会执行
+# 退出码 1；合成 example.invalid 载荷文本从未被执行
 python -m handoff_guard check /new/empty/demo-path --base missing-ref
-# 退出 2
+# 退出码 2
 ```
 
-示例生成器仅使用可信 Git 创建本地合成提交。扫描不修改输入。上述托管 CI 结果与此前保留的本地验证记录分别列明；两者都不代表恶意代码隔离或设备验收。
+示例生成器使用可信 Git 创建并提交本地合成文件；扫描不会修改夹具。仓库内包含[实施计划](docs/implementation-plan.md)、[贡献指南](CONTRIBUTING.md)与[变更日志](CHANGELOG.md)。上文链接的托管 CI 结果独立于本地留存验证；两者均不代表恶意代码隔离或设备验收。
