@@ -3,7 +3,7 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 [![CI](https://github.com/LeeJUNhao791/handoff-guard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/handoff-guard/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/handoff-guard?include_prereleases)](https://github.com/LeeJUNhao791/handoff-guard/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/handoff-guard)](https://github.com/LeeJUNhao791/handoff-guard/releases/latest)
 [![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **A small static CLI for reviewing new host execution handoffs in Git changes.**
@@ -14,7 +14,7 @@
 This is a 15-second edited transcript, not a real-time screen recording. The
 synthetic payload files are inspected as text and are never executed.
 
-Version `0.1.0a2` is an alpha preview. Python 3.11+ and a trusted Git installation are required. The runtime uses only the Python standard library. Historical [hosted CI for the original alpha implementation](https://github.com/LeeJUNhao791/handoff-guard/actions/runs/47843251164) passed all six Linux/Windows and Python 3.11/3.12/3.13 jobs, including installation and the 27-test suite.
+Stable release `0.1.0` (tag `v0.1.0`). Python 3.11+ and a trusted Git installation are required. The runtime uses only the Python standard library. Historical [hosted CI for the initial implementation](https://github.com/LeeJUNhao791/handoff-guard/actions/runs/47843251164) passed all six Linux/Windows and Python 3.11/3.12/3.13 jobs, including installation and the 27-test suite.
 
 Before running a repository's build, install hooks, or project agent configuration, inspect recognizable new handoff risks:
 
@@ -81,7 +81,7 @@ Only standalone, non-bare repository roots are supported. Linked worktrees, subm
 
 Git subprocesses use resolved commit IDs, explicit repository paths, no inherited `GIT_*` settings, no global/system Git configuration, no replace refs or lazy network fetch, disabled fsmonitor/hooks/external diff/textconv, and a denied protocol policy. Workspace content is read directly; **Git never hashes working files**, so clean/smudge filters are not invoked. The scanner makes no network request and runs no project scripts, installers, builds, or agent instructions. The Git executable and Python runtime must already be trusted.
 
-Bounds: 2,000 files per tree/workspace candidate list; 1 MiB per inspected file; 10,000 lines per text file; 16 MiB of accepted reads across snapshots; 20,000 Git metadata entries; 4 MiB output and 15 seconds per Git subprocess. After equal prefixes/suffixes are removed, the sum of old-line × new-line comparison sizes may not exceed 4,000,000 per scan. Known binary suffixes are excluded without decoding; other binary blobs are explicitly excluded. Binary data in recognized text/configuration/executable files is invalid. Limits are fixed in this alpha. Work on a stable local checkout: concurrent hostile filesystem changes are not contained.
+Bounds: 2,000 files per tree/workspace candidate list; 1 MiB per inspected file; 10,000 lines per text file; 16 MiB of accepted reads across snapshots; 20,000 Git metadata entries; 4 MiB output and 15 seconds per Git subprocess. After equal prefixes/suffixes are removed, the sum of old-line × new-line comparison sizes may not exceed 4,000,000 per scan. Known binary suffixes are excluded without decoding; other binary blobs are explicitly excluded. Binary data in recognized text/configuration/executable files is invalid. Limits are fixed in `0.1.0`. Work on a stable local checkout: concurrent hostile filesystem changes are not contained.
 
 This tool is **not a sandbox, malware proof, CVE remediation, complete secret detector, or authorization to run code**. Exit 0 is not proof that a repository is safe. See [security scope](SECURITY.md) and [scope decisions](docs/scope.md).
 

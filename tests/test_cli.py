@@ -312,6 +312,18 @@ class CliTests(unittest.TestCase):
         self.assertEqual(original, report_path.read_bytes())
         self.assertEqual("unsafe_output", self.report(2, "--output", str(self.repo / "new.json"))["errors"][0]["code"])
 
+    def test_cli_version_matches_stable_release(self):
+        env = os.environ.copy()
+        env["PYTHONPATH"] = str(SOURCE)
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        result = subprocess.run(
+            [sys.executable, "-B", "-m", "handoff_guard", "--version"],
+            cwd=self.root, env=env, capture_output=True, text=True,
+        )
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual("0.1.0", result.stdout.strip())
+        self.assertEqual("0.1.0", self.report(0)["version"])
+
 
 if __name__ == "__main__":
     unittest.main()

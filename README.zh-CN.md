@@ -3,7 +3,7 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 [![CI](https://github.com/LeeJUNhao791/handoff-guard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/handoff-guard/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/handoff-guard?include_prereleases)](https://github.com/LeeJUNhao791/handoff-guard/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/handoff-guard)](https://github.com/LeeJUNhao791/handoff-guard/releases/latest)
 [![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **用于审查 Git 变更中新出现的主机执行交接风险的轻量静态 CLI。**
@@ -14,7 +14,7 @@
 这是一段 15 秒剪辑文字演示，并非实时录屏。
 合成 payload 文件仅作为文本检查，从未被执行。
 
-版本 `0.1.0a2` 为 alpha 预览版。需要 Python 3.11+ 和可信的 Git 安装，运行时仅使用 Python 标准库。原 alpha 实现的历史[托管 CI](https://github.com/LeeJUNhao791/handoff-guard/actions/runs/47843251164) 在 Linux/Windows × Python 3.11/3.12/3.13 共 6 项任务中全部通过，包含安装与 27 项测试套件。
+稳定版本 `0.1.0`（标签 `v0.1.0`）。需要 Python 3.11+ 和可信的 Git 安装，运行时仅使用 Python 标准库。初始实现的历史[托管 CI](https://github.com/LeeJUNhao791/handoff-guard/actions/runs/47843251164) 在 Linux/Windows × Python 3.11/3.12/3.13 共 6 项任务中全部通过，包含安装与 27 项测试套件。
 
 在执行仓库的构建脚本、安装钩子或项目 Agent 配置前，先检查可识别的新增交接风险：
 
@@ -81,7 +81,7 @@ JSON 中的 `coverage` 对象记录文本文件数、跨快照排除的二进制
 
 Git 子进程仅使用解析后的提交 ID 和显式仓库路径，不继承 `GIT_*` 环境变量、不读取全局/系统 Git 配置、禁用 replace ref 与按需网络拉取、关闭 fsmonitor/hooks/external diff/textconv，并采用拒绝协议策略。工作区内容直接由扫描器读取；**Git 绝不对工作文件计算哈希**，因此不会触发 clean/smudge 过滤器。扫描器不发起任何网络请求，也不运行任何项目脚本、安装器、构建或 Agent 指令。Git 可执行文件与 Python 运行时本身必须可信。
 
-上限约束：每个树/工作区候选列表最多 2,000 个文件；单文件 1 MiB、10,000 行；跨快照累计接受读取 16 MiB；Git 元数据 20,000 项；每个 Git 子进程输出 4 MiB、限时 15 秒。移除相同前后缀后，单次扫描的「旧行数 × 新行数」比较规模总和不得超过 4,000,000。常见二进制后缀直接排除而不解码；其余二进制对象显式排除。已识别的文本/配置/可执行文件中出现二进制数据将判为无效。上述上限在此 alpha 版本中固定不变。请在稳定的本地检出上扫描：本工具无法隔离并发恶意文件系统修改。
+上限约束：每个树/工作区候选列表最多 2,000 个文件；单文件 1 MiB、10,000 行；跨快照累计接受读取 16 MiB；Git 元数据 20,000 项；每个 Git 子进程输出 4 MiB、限时 15 秒。移除相同前后缀后，单次扫描的「旧行数 × 新行数」比较规模总和不得超过 4,000,000。常见二进制后缀直接排除而不解码；其余二进制对象显式排除。已识别的文本/配置/可执行文件中出现二进制数据将判为无效。上述上限在 `0.1.0` 版本中固定不变。请在稳定的本地检出上扫描：本工具无法隔离并发恶意文件系统修改。
 
 本工具**不是沙箱、恶意软件安全证明、CVE 修复手段、完整密钥检测器或执行代码的授权**。退出码 0 不证明仓库安全。详见[安全范围](SECURITY.md)与[范围决策](docs/scope.md)。
 
